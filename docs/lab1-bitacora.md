@@ -182,6 +182,20 @@ justificación.
 16. No. Maintained mide la **antigüedad y la actividad** del repositorio: da 0 porque ReportAudit tiene menos de 90 días, aunque hemos hecho commits y PRs todos los días. No mide ningún fallo del código. Enseña que una métrica hay que leerla con su **razón** (Scorecard la escribe al lado de cada nota) y con el contexto: el mismo número puede ser una alerta en una dependencia antigua y nada en un proyecto recién creado. Branch-Protection "sin dato" con `main` protegida es el mismo caso: la nota sirve para priorizar mejoras, no como certificado.
 17. En la B5 de la Práctica 2 imaginé seis evidencias. **Ahora existen de verdad:** (1) el «informe de SCA sin hallazgos archivado por versión» son `grype-despues.txt`, `trivy-despues.txt` y el check `SCA - pip-audit` en verde en el commit de `v1.0.0`, más el VEX, que no se me había ocurrido; (2) la «SBOM CycloneDX generada en cada versión» es `reportaudit-sbom.cdx.json` en la Release, y además **atestada** con Sigstore, más de lo que imaginé; (3) el «historial del pipeline que demuestra distribuir un parche rápido» son los PRs #19 y #23 de dependencias y la puerta SCA probada con el PR #29; (4) el «`SECURITY.md` publicado» está en Security → Policy, con canal privado y un simulacro real (GHSA-qr5f-pmmw-w92g). **Siguen sin existir:** la configuración segura por defecto «con Terraform/Ansible» (ReportAudit no tiene despliegue: lo que hay es configuración segura en el código, fila 2) y la «superficie de ataque mínima» con imagen distroless y un informe DAST de OWASP ZAP (no hay contenedor ni análisis dinámico). Tampoco la «quality gate de SonarQube en verde»: los checks obligatorios están verdes, pero la Quality Gate de `main` sigue en rojo por cobertura 0 % porque no hay tests. Y lo que ya sabía que faltaba en ambos casos: evaluación de riesgos, Anexo VII, declaración UE de conformidad y marcado CE. La gran diferencia con la B5 es la columna «Cómo lo verifica un tercero»: en la Práctica 2 una evidencia era un documento que yo decía tener; aquí es un comando que otra persona ejecuta y le da el mismo resultado.
 
+## Capturas (checklist de entrega)
+
+### Commit bloqueado por el hook de Semgrep (Parte H)
+Reproducción del 2026-11-29 en Ubuntu (WSL): un archivo de prueba `app/demo_inseguro.py` con `yaml.load(..., Loader=yaml.Loader)` y `hashlib.md5`. El hook `SAST local (Semgrep)` da **Failed** con 2 hallazgos *Blocking* y el commit no se crea (`git log` sigue en `7894916`). El archivo se borró después sin llegar a ninguna rama. La imagen es la salida real del terminal, con sus colores, convertida a PNG. Salida original en texto de la Parte H: `docs/evidencias/h3-commit-bloqueado.txt`.
+
+![Commit bloqueado por Semgrep](evidencias/h3-commit-bloqueado.png)
+
+### PR de prueba de la puerta SCA, en rojo y cerrado sin fusionar (Parte P)
+PR #29 (`werkzeug` 3.0.1): *Closed* sin fusionar, y el job **SCA - pip-audit** en rojo mientras los otros tres checks obligatorios están en verde. Capturas tomadas el 2026-11-29 sin sesión iniciada (vista de un tercero). Salida del job en texto: `docs/evidencias/p3-puerta-sca.txt`.
+
+![PR #29 cerrado sin fusionar](evidencias/p3-pr29-cerrado.png)
+
+![Job SCA - pip-audit en rojo en el PR #29](evidencias/p3-pr29-pip-audit-rojo.png)
+
 ## Backlog del laboratorio (Issues)
 
 | Issue | Título | PR o evidencia de cierre |
